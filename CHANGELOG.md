@@ -11,6 +11,17 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 
 - Added `quantitykind:MixingLineSlope`, the slope G of the mixing line in a diagram of water vapour partial pressure versus temperature, along which two air masses mix isobarically, as in the Schmidt-Appleman criterion of contrail formation, with `unit:PA-PER-K` and `unit:HectoPA-PER-K` as its units.
 
+### Changed
+
+- `unit:MO` is now the mean Julian month (1/12 of 365.25 days, 2 629 800 s) instead of the synodic month (2 551 442.976 s). This is the month that its UCUM code `mo`, its UN/CEFACT Rec 20 code `MON` and its IEC 62720 code `UAA880` all define. `unit:MO` is now `qudt:exactMatch` with `unit:MO_MeanJulian` instead of `unit:MO_Synodic`, and its description and references were updated to match. The conversion multipliers of the units built on it changed accordingly: `unit:MO-PER-NUM`, `unit:PER-MO` (Rec 20 `H11`), `unit:PERCENT-PER-MO` (`H71`), `unit:TONNE-PER-MO` (`M88`) and `unit:MilliGALILEO-PER-MO`. Use `unit:MO_Synodic` for the lunar month.
+
+### Fixed
+
+- Removed UN/CEFACT Rec 20 codes that belong to a different unit: `K41` (grain per US gallon) from `unit:GRAIN-PER-GAL_IMP`, `L39` (ounce mass per cubic inch) from `unit:OZ_F-PER-IN3`, and `MON` (Julian month) from `unit:MO_MeanGREGORIAN`. Rec 20 has no code for the imperial grain per gallon or for ounce-force per cubic inch.
+- `unit:KiloCubicFT` (thousand cubic feet) had UCUM code `k[ft_i]3`, which UCUM reads as (kilofoot)³, a factor of 10⁶ too large. It is now `1000.[ft_i]3`, and its LaTeX expression is now `$k(ft^{3})$`.
+- `[ozf_av]` is not a UCUM atom. `unit:OZ_F`, `unit:OZ_F-IN` and `unit:OZ_F-PER-IN3` now use `[lbf_av]/16`.
+- Added descriptions to `unit:MO-PER-NUM`, `unit:MO_MeanGREGORIAN` and `unit:MO_MeanJulian`.
+
 ## [3.5.4] - 2026-11-23
 
 ### Added
