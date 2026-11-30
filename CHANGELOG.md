@@ -13,7 +13,8 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 
 ### Changed
 
-- `unit:MO` is now the mean Julian month (1/12 of 365.25 days, 2 629 800 s) instead of the synodic month (2 551 442.976 s). This is the month that its UCUM code `mo`, its UN/CEFACT Rec 20 code `MON` and its IEC 62720 code `UAA880` all define. `unit:MO` is now `qudt:exactMatch` with `unit:MO_MeanJulian` instead of `unit:MO_Synodic`, and its description and references were updated to match. The conversion multipliers of the units built on it changed accordingly: `unit:MO-PER-NUM`, `unit:PER-MO` (Rec 20 `H11`), `unit:PERCENT-PER-MO` (`H71`), `unit:TONNE-PER-MO` (`M88`) and `unit:MilliGALILEO-PER-MO`. Use `unit:MO_Synodic` for the lunar month.
+- `unit:MO` is QUDT's general-purpose "month", and that term on its own is ambiguous. Its default meaning is now the mean Julian month (1/12 of 365.25 days, 2 629 800 s) instead of the synodic month (2 551 442.976 s). This is the month that its UCUM code `mo`, its UN/CEFACT Rec 20 code `MON` and its IEC 62720 code `UAA880` all define. `unit:MO` is now `qudt:exactMatch` with `unit:MO_MeanJulian` instead of `unit:MO_Synodic`, and its description and references were updated to match. The conversion multipliers of the units built on it changed accordingly: `unit:MO-PER-NUM`, `unit:PER-MO` (Rec 20 `H11`), `unit:PERCENT-PER-MO` (`H71`), `unit:TONNE-PER-MO` (`M88`) and `unit:MilliGALILEO-PER-MO`.
+  The precisely defined months are unchanged: `unit:MO_Synodic` (lunar cycle), `unit:MO_MeanJulian` and `unit:MO_MeanGREGORIAN`. If you know which month you mean, we encourage you to use one of these precise units rather than `unit:MO`.
 
 ### Fixed
 
@@ -21,6 +22,8 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 - `unit:KiloCubicFT` (thousand cubic feet) had UCUM code `k[ft_i]3`, which UCUM reads as (kilofoot)³, a factor of 10⁶ too large. It is now `1000.[ft_i]3`, and its LaTeX expression is now `$k(ft^{3})$`.
 - `[ozf_av]` is not a UCUM atom. `unit:OZ_F`, `unit:OZ_F-IN` and `unit:OZ_F-PER-IN3` now use `[lbf_av]/16`.
 - Added descriptions to `unit:MO-PER-NUM`, `unit:MO_MeanGREGORIAN` and `unit:MO_MeanJulian`.
+- The descriptions of `unit:MilliGALILEO-PER-MO` and the deprecated `unit:MilliGAL-PER-MO` called the milli-unit "one millionth part" of a unit equal to 1 cm/s². It is one thousandth.
+- Descriptions of the live galileo units now say "galileo" instead of "gal", the name the GAL→GALILEO deprecation moved away from to avoid confusion with the gallon. This covers `unit:GALILEO`, `unit:MilliGALILEO`, `unit:MicroGALILEO` and `unit:MilliGALILEO-PER-MO`. The plain-text definition of `unit:GALILEO` also gains its missing square: 1 Gal = 1 cm/s².
 
 ## [3.5.4] - 2026-11-23
 
