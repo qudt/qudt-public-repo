@@ -7,6 +7,10 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+### Added
+
+- Added `quantitykind:MixingLineSlope`, the slope G of the mixing line in a diagram of water vapour partial pressure versus temperature, along which two air masses mix isobarically, as in the Schmidt-Appleman criterion of contrail formation, with `unit:PA-PER-K` and `unit:HectoPA-PER-K` as its units.
+
 ### Fixed
 
 - Corrected the dimension vector of `quantitykind:MacroscopicCrossSection` and `quantitykind:MacroscopicTotalCrossSection` from L² to L⁻¹ (Σ = Σ nⱼσⱼ, a number density times a cross-section, so m⁻¹, as in ISO 80000-10). They had been placed under `quantitykind:CrossSection`, from which they inherited area units and, through them, the wrong dimension vector. `quantitykind:MacroscopicCrossSection` is now `qudt:organizedUnder quantitykind:InverseLength` with `unit:PER-M` and `unit:PER-CentiM` as its units, `quantitykind:MacroscopicTotalCrossSection` is `qudt:specializationOf quantitykind:MacroscopicCrossSection`, and both descriptions warn against confusing them with `quantitykind:CrossSection`. Added the ISO 80000-10 terms "volumic cross section" and "volumic total cross section", which ISO lists first, as `skos:altLabel`s and noted the order in the descriptions. Their LaTeX symbols now use the letter Σ (`\Sigma`) instead of the summation sign (`\sum`) ([#1619](https://github.com/qudt/qudt-public-repo/issues/1619)).
