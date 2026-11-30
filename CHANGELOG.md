@@ -11,10 +11,21 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 
 - Added `quantitykind:MixingLineSlope`, the slope G of the mixing line in a diagram of water vapour partial pressure versus temperature, along which two air masses mix isobarically, as in the Schmidt-Appleman criterion of contrail formation, with `unit:PA-PER-K` and `unit:HectoPA-PER-K` as its units.
 
+### Changed
+
+- `unit:MO` is QUDT's general-purpose "month", and that term on its own is ambiguous. Its default meaning is now the mean Julian month (1/12 of 365.25 days, 2 629 800 s) instead of the synodic month (2 551 442.976 s). This is the month that its UCUM code `mo`, its UN/CEFACT Rec 20 code `MON` and its IEC 62720 code `UAA880` all define. `unit:MO` is now `qudt:exactMatch` with `unit:MO_MeanJulian` instead of `unit:MO_Synodic`, and its description and references were updated to match. The conversion multipliers of the units built on it changed accordingly: `unit:MO-PER-NUM`, `unit:PER-MO` (Rec 20 `H11`), `unit:PERCENT-PER-MO` (`H71`), `unit:TONNE-PER-MO` (`M88`) and `unit:MilliGALILEO-PER-MO`.
+  The precisely defined months are unchanged: `unit:MO_Synodic` (lunar cycle), `unit:MO_MeanJulian` and `unit:MO_MeanGREGORIAN`. If you know which month you mean, we encourage you to use one of these precise units rather than `unit:MO`.
+
 ### Fixed
 
 - `quantitykind:SourceVoltage` now has `qudt:wikidataMatch` Q131438152 (source voltage, the voltage across the terminals of an electric source at zero terminal current) instead of Q185329 (electromotive force), which `quantitykind:ElectromotiveForce` also matches. Wikidata gave source voltage its own item and moved the QUDT ID SourceVoltage to it.
 - Corrected the dimension vector of `quantitykind:MacroscopicCrossSection` and `quantitykind:MacroscopicTotalCrossSection` from L² to L⁻¹ (Σ = Σ nⱼσⱼ, a number density times a cross-section, so m⁻¹, as in ISO 80000-10). They had been placed under `quantitykind:CrossSection`, from which they inherited area units and, through them, the wrong dimension vector. `quantitykind:MacroscopicCrossSection` is now `qudt:organizedUnder quantitykind:InverseLength` with `unit:PER-M` and `unit:PER-CentiM` as its units, `quantitykind:MacroscopicTotalCrossSection` is `qudt:specializationOf quantitykind:MacroscopicCrossSection`, and both descriptions warn against confusing them with `quantitykind:CrossSection`. Added the ISO 80000-10 terms "volumic cross section" and "volumic total cross section", which ISO lists first, as `skos:altLabel`s and noted the order in the descriptions. Their LaTeX symbols now use the letter Σ (`\Sigma`) instead of the summation sign (`\sum`) ([#1619](https://github.com/qudt/qudt-public-repo/issues/1619)).
+- Removed UN/CEFACT Rec 20 codes that belong to a different unit: `K41` (grain per US gallon) from `unit:GRAIN-PER-GAL_IMP`, `L39` (ounce mass per cubic inch) from `unit:OZ_F-PER-IN3`, and `MON` (Julian month) from `unit:MO_MeanGREGORIAN`. Rec 20 has no code for the imperial grain per gallon or for ounce-force per cubic inch.
+- `unit:KiloCubicFT` (thousand cubic feet) had UCUM code `k[ft_i]3`, which UCUM reads as (kilofoot)³, a factor of 10⁶ too large. It is now `1000.[ft_i]3`, and its LaTeX expression is now `$k(ft^{3})$`.
+- `[ozf_av]` is not a UCUM atom. `unit:OZ_F`, `unit:OZ_F-IN` and `unit:OZ_F-PER-IN3` now use `[lbf_av]/16`.
+- Added descriptions to `unit:MO-PER-NUM`, `unit:MO_MeanGREGORIAN` and `unit:MO_MeanJulian`.
+- The descriptions of `unit:MilliGALILEO-PER-MO` and the deprecated `unit:MilliGAL-PER-MO` called the milli-unit "one millionth part" of a unit equal to 1 cm/s². It is one thousandth.
+- Descriptions of the live galileo units now say "galileo" instead of "gal", the name the GAL→GALILEO deprecation moved away from to avoid confusion with the gallon. This covers `unit:GALILEO`, `unit:MilliGALILEO`, `unit:MicroGALILEO` and `unit:MilliGALILEO-PER-MO`. The plain-text definition of `unit:GALILEO` also gains its missing square: 1 Gal = 1 cm/s².
 
 ## [3.5.4] - 2026-11-23
 
