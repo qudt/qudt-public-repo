@@ -11,6 +11,10 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 
 - Added `quantitykind:MixingLineSlope`, the slope G of the mixing line in a diagram of water vapour partial pressure versus temperature, along which two air masses mix isobarically, as in the Schmidt-Appleman criterion of contrail formation, with `unit:PA-PER-K` and `unit:HectoPA-PER-K` as its units.
 
+### Fixed
+
+- `quantitykind:SourceVoltage` now has `qudt:wikidataMatch` Q131438152 (source voltage, the voltage across the terminals of an electric source at zero terminal current) instead of Q185329 (electromotive force), which `quantitykind:ElectromotiveForce` also matches. Wikidata gave source voltage its own item and moved the QUDT ID SourceVoltage to it.
+
 ## [3.5.4] - 2026-11-23
 
 ### Added
