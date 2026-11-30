@@ -14,6 +14,7 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 ### Fixed
 
 - `quantitykind:SourceVoltage` now has `qudt:wikidataMatch` Q131438152 (source voltage, the voltage across the terminals of an electric source at zero terminal current) instead of Q185329 (electromotive force), which `quantitykind:ElectromotiveForce` also matches. Wikidata gave source voltage its own item and moved the QUDT ID SourceVoltage to it.
+- Corrected the dimension vector of `quantitykind:MacroscopicCrossSection` and `quantitykind:MacroscopicTotalCrossSection` from L² to L⁻¹ (Σ = Σ nⱼσⱼ, a number density times a cross-section, so m⁻¹, as in ISO 80000-10). They had been placed under `quantitykind:CrossSection`, from which they inherited area units and, through them, the wrong dimension vector. `quantitykind:MacroscopicCrossSection` is now `qudt:organizedUnder quantitykind:InverseLength` with `unit:PER-M` and `unit:PER-CentiM` as its units, `quantitykind:MacroscopicTotalCrossSection` is `qudt:specializationOf quantitykind:MacroscopicCrossSection`, and both descriptions warn against confusing them with `quantitykind:CrossSection`. Added the ISO 80000-10 terms "volumic cross section" and "volumic total cross section", which ISO lists first, as `skos:altLabel`s and noted the order in the descriptions. Their LaTeX symbols now use the letter Σ (`\Sigma`) instead of the summation sign (`\sum`) ([#1619](https://github.com/qudt/qudt-public-repo/issues/1619)).
 
 ## [3.5.4] - 2026-11-23
 
