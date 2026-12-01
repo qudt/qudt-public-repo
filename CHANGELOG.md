@@ -10,6 +10,7 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 ### Added
 
 - Added `quantitykind:MixingLineSlope`, the slope G of the mixing line in a diagram of water vapour partial pressure versus temperature, along which two air masses mix isobarically, as in the Schmidt-Appleman criterion of contrail formation, with `unit:PA-PER-K` and `unit:HectoPA-PER-K` as its units.
+- Added `quantitykind:SaturationVapourPressureSlope`, the derivative of the saturation vapour pressure with respect to temperature, such as the slope Delta of the Penman-Monteith equation, with `rdfs:seeAlso quantitykind:VapourPressure` and `unit:PA-PER-K`, `unit:HectoPA-PER-K` and `unit:KiloPA-PER-K` as its units. It and `quantitykind:MixingLineSlope` refer to each other by `rdfs:seeAlso`: they are compared in the Schmidt-Appleman criterion, where the mixing line touches the saturation curve, but neither is a specialization of the other.
 
 ### Changed
 
