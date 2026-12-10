@@ -27,6 +27,8 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 - Added descriptions to `unit:MO-PER-NUM`, `unit:MO_MeanGREGORIAN` and `unit:MO_MeanJulian`.
 - The descriptions of `unit:MilliGALILEO-PER-MO` and the deprecated `unit:MilliGAL-PER-MO` called the milli-unit "one millionth part" of a unit equal to 1 cm/s². It is one thousandth.
 - Descriptions of the live galileo units now say "galileo" instead of "gal", the name the GAL→GALILEO deprecation moved away from to avoid confusion with the gallon. This covers `unit:GALILEO`, `unit:MilliGALILEO`, `unit:MicroGALILEO` and `unit:MilliGALILEO-PER-MO`. The plain-text definition of `unit:GALILEO` also gains its missing square: 1 Gal = 1 cm/s².
+- `unit:VAR` now has `qudt:applicableSystem sou:SI`, like `unit:VA`. The SI Brochure lists the var in Table 8 and notes that it is a special name for the coherent SI unit volt ampere.
+- `unit:KiloCAL-PER-SEC` and `unit:KiloCAL-PER-MIN` are now `qudt:exactMatch` with `unit:KiloCAL_TH-PER-SEC` and `unit:KiloCAL_TH-PER-MIN`, like their base units `unit:KiloCAL` and `unit:KiloCAL_TH`. UCUM defines the calorie as the thermochemical calorie, and each pair has the same multiplier and symbol.
 
 ## [3.5.4] - 2026-11-23
 
