@@ -4,11 +4,10 @@
 name: CI Build
 
 on:
-  pull_request_target:
+  # a merge to main is a push; it publishes the snapshot release. GitHub blocks pull_request_target on public repos.
+  push:
     branches:
       - main
-    types:
-      - closed
   pull_request:
     branches:
       - main
@@ -26,9 +25,6 @@ on:
 
 jobs:
   build:
-    # pull_request_target runs with this repository's token; only a merged PR needs it (snapshot release)
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.merged == true
-
     runs-on: ubuntu-latest
 
     steps:
@@ -42,7 +38,7 @@ jobs:
 
 
     - name: Check if a snapshot release should be made and set environment variable
-      run: echo "MAKE_SNAPSHOT_RELEASE=${{ inputs.force_snapshot_release || (github.event.pull_request.base.ref == 'main' && github.event.action == 'closed' && github.event.pull_request.merged == true) }}" >> $GITHUB_ENV
+      run: echo "MAKE_SNAPSHOT_RELEASE=${{ inputs.force_snapshot_release || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}" >> $GITHUB_ENV
 
     # We always compare a branch under test against its base branch before building.
     # The workflow supports three shapes of event:
