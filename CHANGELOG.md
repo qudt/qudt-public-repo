@@ -10,6 +10,7 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 ### Added
 
 - Added `quantitykind:MixingLineSlope`, the slope G of the mixing line in a diagram of water vapour partial pressure versus temperature, along which two air masses mix isobarically, as in the Schmidt-Appleman criterion of contrail formation, with `unit:PA-PER-K` and `unit:HectoPA-PER-K` as its units.
+- Added symbols to four units that lacked one: `unit:OKTA` `okta` (the WMO abbreviation, Common Code Table C-6), `unit:NCM` `Nm³` (as on `unit:NCM_1ATM_0DEG_C_NL`), `unit:PIXEL_COUNT` `px`, and `unit:COUNT` `#` (as on its `qudt:exactMatch` `unit:NUM`).
 - Added `quantitykind:SaturationVapourPressureSlope`, the derivative of the saturation vapour pressure with respect to temperature, such as the slope Delta of the Penman-Monteith equation, with `rdfs:seeAlso quantitykind:VapourPressure` and `unit:PA-PER-K`, `unit:HectoPA-PER-K` and `unit:KiloPA-PER-K` as its units. It and `quantitykind:MixingLineSlope` refer to each other by `rdfs:seeAlso`: they are compared in the Schmidt-Appleman criterion, where the mixing line touches the saturation curve, but neither is a specialization of the other.
 
 ### Changed
@@ -27,6 +28,7 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 - Added descriptions to `unit:MO-PER-NUM`, `unit:MO_MeanGREGORIAN` and `unit:MO_MeanJulian`.
 - The descriptions of `unit:MilliGALILEO-PER-MO` and the deprecated `unit:MilliGAL-PER-MO` called the milli-unit "one millionth part" of a unit equal to 1 cm/s². It is one thousandth.
 - Descriptions of the live galileo units now say "galileo" instead of "gal", the name the GAL→GALILEO deprecation moved away from to avoid confusion with the gallon. This covers `unit:GALILEO`, `unit:MilliGALILEO`, `unit:MicroGALILEO` and `unit:MilliGALILEO-PER-MO`. The plain-text definition of `unit:GALILEO` also gains its missing square: 1 Gal = 1 cm/s².
+- Fixed typos and inconsistencies in 12 unit symbols. `unit:CentiM_H2O`, `unit:FT_H2O`, `unit:M_H2O` and `unit:MilliM_H2O` wrote H₂O with the digit zero (`cmH₂0`), as was fixed for `unit:IN_H2O` in [#1213](https://github.com/qudt/qudt-public-repo/issues/1213). `unit:PlanckEnergy` used a subscript rho (`Eᵨ`) instead of a subscript p (`Eₚ`). `unit:CCY_LAK` had a leading space. `unit:ZOLL` used a left quotation mark (`“`) instead of the inch mark (`″`). The qualifiers now follow the forms that the other units use: `unit:BTU_MEAN` `Btu{mean}`, `unit:TON_F_US` `tonf{US}`, `unit:RAYL_MKS` `rayl{MKS}`, `unit:BBL_US_DRY` `bbl{US Dry}` and `unit:PERM_Metric` `perm{metric}`. The labels of `unit:RAYL_MKS` ("Rayl (MKS)") and `unit:TON_F_US` ("Ton Force (US Short)") were fixed in the same way.
 
 ## [3.5.4] - 2026-11-23
 
