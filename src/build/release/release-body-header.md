@@ -1,9 +1,10 @@
 Notable improvements in this Release.
 
-- Cleaned up descriptions that were unneccesarily tagged as either HTML or LatexString
-- Added untagged (i.e. language-agnostic) labels for all units, quantity kinds, constants and prefixes. Suggested by @berliner007
-- A variety of new meteorological quantity kinds and associated units (e.g. Geopotential). Thanks to @miki4iaml
-- Expansion of the concepts of "parts per ..." beyond just mole fraction, to mass fraction and volume fraction
+- `unit:MO` (month) now means the mean Julian month, as UCUM, UN/CEFACT Rec 20 and IEC 62720 define it, instead of the synodic month. The conversion multipliers of units built on it have changed
+- Corrected misspelled quantity kind names (e.g. `RadiantEmmitance` → `RadiantExitance`) and unit symbols; the misspelled quantity kinds are deprecated. Thanks to @mgberg
+- Corrected the dimension vector of the macroscopic cross-section quantity kinds (L⁻¹, not L²). Thanks to @lpupi for pointing this out.
+- Fixed UCUM and Rec 20 codes that described the wrong unit (e.g. `unit:KiloCubicFT` was off by 10⁶)
+- New meteorological quantity kinds, such as the mixing line slope and saturation vapour pressure slope used in contrail forecasting. Thanks to @miki4iaml
 
-...plus a variety of fixes due to ambiguity, erroneous references to external standards, and more. See the CHANGELOG for details.
+See the CHANGELOG for details.
 
