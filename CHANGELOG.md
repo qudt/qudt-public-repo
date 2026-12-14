@@ -7,6 +7,8 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 
 ## [Unreleased]
 
+## [3.5.5] - 2026-12-14
+
 ### Added
 
 - Added `quantitykind:MixingLineSlope`, the slope G of the mixing line in a diagram of water vapour partial pressure versus temperature, along which two air masses mix isobarically, as in the Schmidt-Appleman criterion of contrail formation, with `unit:PA-PER-K` and `unit:HectoPA-PER-K` as its units.
@@ -1131,7 +1133,8 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 [#1501]: https://github.com/qudt/qudt-public-repo/issues/1501
 [#1502]: https://github.com/qudt/qudt-public-repo/issues/1502
 [#1505]: https://github.com/qudt/qudt-public-repo/issues/1505
-[Unreleased]: https://github.com/qudt/qudt-public-repo/compare/v3.5.4...HEAD
+[Unreleased]: https://github.com/qudt/qudt-public-repo/compare/v3.5.5...HEAD
+[3.5.5]: https://github.com/qudt/qudt-public-repo/compare/v3.5.4...v3.5.5
 [3.5.4]: https://github.com/qudt/qudt-public-repo/compare/v3.5.3...v3.5.4
 [3.5.3]: https://github.com/qudt/qudt-public-repo/compare/v3.5.2...v3.5.3
 [3.5.2]: https://github.com/qudt/qudt-public-repo/compare/v3.5.1...v3.5.2
