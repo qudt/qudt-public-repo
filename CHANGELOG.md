@@ -10,6 +10,12 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 ### Added
 
 - Added `unit:KiloJ-PER-M2` (kJ/m², `qudt:wikidataMatch` Q57052317) and `unit:IN-LB_F-PER-IN2` (in·lbf/in²), the units in which fracture toughness is commonly reported, as units of `quantitykind:EnergyPerArea` and `quantitykind:StrainEnergyReleaseRate`; `quantitykind:SurfaceTension` and `quantitykind:RadiantExposure` inherit them from `quantitykind:EnergyPerArea`. `quantitykind:StrainEnergyReleaseRate` also gains `qudt:wikidataMatch` Q7621121 and the alternative label "Energy Release Rate", and its `qudt:latexSymbol` is now `$G$` instead of the invalid `$\G$`.
+- Added four coherent SI derived units for quantity kinds that had only non-SI units: `unit:M-PER-N` (m/N) for `quantitykind:LinearCompressibility`, `unit:J-M` (J·m) for `quantitykind:LengthEnergy` and `quantitykind:ThermalEnergyLength`, `unit:PA-M3-PER-MOL` (Pa·m³/mol) for `quantitykind:HenrysLawVolatilityConstant`, and `unit:M2-SEC` (m²·s) for `quantitykind:AreaTime`.
+
+### Fixed
+
+- Linked the coherent SI unit to 24 more quantity kinds that lacked it, mostly because one or two direct unit links hid the units of their parent kind: for example `unit:M-PER-SEC` to `quantitykind:SpeedOfLight` and `quantitykind:GroupSpeedOfSound`, `unit:PA-PER-M` to `quantitykind:PressureGradient`, `unit:H` to `quantitykind:Permeance`, `unit:SEC-PER-M` to `quantitykind:Pace`, and `unit:SEC` to `quantitykind:BiodegradationHalfLife`; `quantitykind:BandwidthDistanceProduct` inherits `unit:HZ-M` from `quantitykind:BandwidthLengthProduct`. `unit:KiloGM-PER-M3-SEC`, `unit:SEC-PER-M`, `unit:M2-PER-SEC-PA` and `unit:M2-PER-SEC-K` are no longer categorized as `quantitykind:Unknown`, and these coherent SI units now have `qudt:applicableSystem sou:SI`, which they lacked: `unit:A-PER-KiloGM`, `unit:M2-PER-SEC-K`, `unit:M2-PER-SEC-PA`, `unit:M3-PER-SEC-M2` and `unit:SEC-PER-KiloGM`.
+- `quantitykind:LinearMass` and `quantitykind:LinearTorque` are now `qudt:exactMatch` with `quantitykind:LineicMass` and `quantitykind:LineicTorque`, as the other "Linear"/"Lineic" twins already are; each pair has the same label, IEC 61360 code and (now) definition, and so now shares its units. `unit:KiloGM-PER-KiloM` and `unit:LB-PER-YD` thereby also become units of `quantitykind:MassPerLength`, `quantitykind:LineicMass` and `quantitykind:LinearDensity`, and `unit:LB_F-FT-PER-IN` and `unit:LB_F-IN-PER-IN` of `quantitykind:TorquePerLength` and `quantitykind:LineicTorque`.
 
 ## [3.5.5] - 2026-12-14
 
