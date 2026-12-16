@@ -20,6 +20,8 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 - Marked `constant:Pi` as exact without changing its decimal approximation.
 - Corrected the dimension vector of `quantitykind:LinearCompressibility` from m/N to 1/Pa (`qkdv:A0E0L1I0M-1H0T2D0`), matching its definition as the relative length change per pressure change, β_l = −(1/l)(∂l/∂p), with `unit:PER-PA` and `unit:PER-MegaPA` as its units; it is now `qudt:specializationOf quantitykind:InversePressure`, and its description notes the two-dimensional usage (surface pressure, m/N). Its former units `unit:M-PER-N` and `unit:MicroM-PER-N` measure a length change per force and now belong to the new `quantitykind:LinearCompliance`, the reciprocal of `quantitykind:LinearStiffness`.
 - Corrected the description of `unit:M2-PER-SEC-K`, which described a heat transfer coefficient in W/(m²·K); it is the unit of `quantitykind:TemperatureBasedKinematicViscosity`.
+- Updated the faraday, dalton (including its aliases), hartree and Planck unit conversions using the [2022 CODATA adjustment](https://doi.org/10.1103/RevModPhys.97.025002). Corrected the Planck mass formula and the reciprocal square of the Planck mass ([#1407](https://github.com/qudt/qudt-public-repo/issues/1407)).
+- Set the astronomical unit to exactly 149 597 870 700 m and derived the parsec from it using [IAU Resolutions B2 of 2012 and 2015](https://www.iau.org/Iau/Iau/Publications/List-of-Resolutions.aspx) ([#1407](https://github.com/qudt/qudt-public-repo/issues/1407)).
 
 ## [3.5.5] - 2026-12-14
 
