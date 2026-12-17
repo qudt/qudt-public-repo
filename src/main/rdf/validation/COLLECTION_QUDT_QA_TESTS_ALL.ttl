@@ -584,6 +584,195 @@ FILTER (?udv != ?qdv) .
   ] ;
   sh:targetClass qudt:Unit .
 
+qudt:LogarithmMetadataInvalidShape
+  a sh:NodeShape ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/collection/qa/all> ;
+  rdfs:label "Ensures that the logarithm metadata of a logarithmic unit is complete and valid" ;
+  sh:severity sh:Violation ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    rdfs:comment "A logarithmic unit with a reference needs qudt:logarithmBase (positive, not 1), qudt:logarithmFactor (not 0) and qudt:referenceUnit, and its reference unit must not have a conversion offset" ;
+    sh:message "{$this}: {?problem}" ;
+    sh:prefixes <http://qudt.org/$$QUDT_VERSION$$/collection/qa/allPrefixes> ;
+    sh:select """
+    SELECT $this ?problem
+    WHERE {
+        FILTER NOT EXISTS { $this qudt:deprecated true }
+        {
+            $this qudt:referenceUnit|qudt:logarithmBase|qudt:logarithmFactor|qudt:referenceValue ?any .
+            FILTER NOT EXISTS {
+                $this qudt:referenceUnit ?r ;
+                    qudt:logarithmBase ?b ;
+                    qudt:logarithmFactor ?k .
+            }
+            BIND("qudt:referenceUnit, qudt:logarithmBase and qudt:logarithmFactor must be given together" AS ?problem)
+        } UNION {
+            $this qudt:logarithmBase ?b .
+            FILTER(?b <= 0 || ?b = 1)
+            BIND(CONCAT("qudt:logarithmBase must be positive and not 1, but is ", STR(?b)) AS ?problem)
+        } UNION {
+            $this qudt:logarithmFactor ?k .
+            FILTER(?k = 0)
+            BIND("qudt:logarithmFactor must not be 0" AS ?problem)
+        } UNION {
+            $this qudt:referenceUnit ?r .
+            ?r qudt:conversionOffset ?offset .
+            FILTER(?offset != 0)
+            BIND(CONCAT("the reference unit ", STR(?r), " has a conversion offset; the logarithm of a value on an interval scale is meaningless") AS ?problem)
+        }
+    }
+    """ ;
+  ] ;
+  sh:targetClass qudt:Unit .
+
+qudt:LogarithmicUnitLinkedToNonLogarithmicUnitShape
+  a sh:NodeShape ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/collection/qa/all> ;
+  rdfs:label "Ensures that qudt:scalingOf and qudt:exactMatch do not link a logarithmic unit to a unit that is not logarithmic" ;
+  sh:severity sh:Violation ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    rdfs:comment "Conversion between a logarithmic unit and a unit that is not logarithmic is never valid, so they must not be related by qudt:scalingOf or qudt:exactMatch" ;
+    sh:message "{$this} is a qudt:LogarithmicUnit, but it is related via {?rel} to {?other}, which is not" ;
+    sh:prefixes <http://qudt.org/$$QUDT_VERSION$$/collection/qa/allPrefixes> ;
+    sh:select """
+    SELECT $this ?rel ?other
+    WHERE {
+        $this a qudt:LogarithmicUnit .
+        FILTER NOT EXISTS { $this qudt:deprecated true }
+        {
+            $this qudt:scalingOf ?other .
+            BIND(qudt:scalingOf AS ?rel)
+        } UNION {
+            $this qudt:exactMatch|^qudt:exactMatch ?other .
+            BIND(qudt:exactMatch AS ?rel)
+        }
+        FILTER NOT EXISTS { ?other a qudt:LogarithmicUnit }
+        FILTER NOT EXISTS { ?other qudt:deprecated true }
+    }
+    """ ;
+  ] ;
+  sh:targetClass qudt:Unit .
+
+qudt:LogarithmicUnitMixedWithOtherUnitsShape
+  a sh:NodeShape ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/collection/qa/all> ;
+  rdfs:label "Ensures that a quantity kind does not have both logarithmic units and units that are not logarithmic" ;
+  sh:severity sh:Violation ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    rdfs:comment "Logarithmic units and other units are not inter-convertible, even when both are dimensionless, so they must not be units of the same quantity kind" ;
+    sh:message "{$this} has the logarithmic unit {?logUnit} as well as the unit {?otherUnit}, which is not logarithmic" ;
+    sh:prefixes <http://qudt.org/$$QUDT_VERSION$$/collection/qa/allPrefixes> ;
+    sh:select """
+    SELECT $this ?logUnit ?otherUnit
+    WHERE {
+        FILTER NOT EXISTS { $this qudt:deprecated true }
+        # qudt:applicableUnit also covers the units inherited via qudt:specializationOf
+        $this qudt:applicableUnit|^qudt:unitForQuantityKind ?logUnit .
+        ?logUnit a qudt:LogarithmicUnit .
+        FILTER NOT EXISTS { ?logUnit qudt:deprecated true }
+        $this qudt:applicableUnit|^qudt:unitForQuantityKind ?otherUnit .
+        FILTER NOT EXISTS { ?otherUnit a qudt:LogarithmicUnit }
+        FILTER NOT EXISTS { ?otherUnit qudt:deprecated true }
+    }
+    """ ;
+  ] ;
+  sh:targetClass qudt:QuantityKind .
+
+qudt:LogarithmicUnitReferenceMismatchShape
+  a sh:NodeShape ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/collection/qa/all> ;
+  rdfs:label "Ensures that level kinds (with qudt:logarithmOf) have only referenced logarithmic units, and that other kinds have no referenced units" ;
+  sh:severity sh:Violation ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    rdfs:comment "A level is measured against a fixed reference, a logarithmic ratio is not; mixing the two in one quantity kind would put two different conversion anchors in one family" ;
+    sh:message "{$this}: {?problem} {?unit}" ;
+    sh:prefixes <http://qudt.org/$$QUDT_VERSION$$/collection/qa/allPrefixes> ;
+    sh:select """
+    SELECT $this ?unit ?problem
+    WHERE {
+        FILTER NOT EXISTS { $this qudt:deprecated true }
+        ?unit qudt:unitForQuantityKind $this ;
+            a qudt:LogarithmicUnit .
+        FILTER NOT EXISTS { ?unit qudt:deprecated true }
+        {
+            $this qudt:logarithmOf ?linear .
+            FILTER NOT EXISTS { ?unit qudt:referenceUnit ?r }
+            BIND("is a qudt:logarithmOf a linear quantity kind, so all its logarithmic units need a qudt:referenceUnit, but this one has none:" AS ?problem)
+        } UNION {
+            ?unit qudt:referenceUnit ?r .
+            FILTER NOT EXISTS { $this qudt:logarithmOf ?linear }
+            BIND("has no qudt:logarithmOf, so it must not have units with a qudt:referenceUnit, but has" AS ?problem)
+        }
+    }
+    """ ;
+  ] ;
+  sh:targetClass qudt:QuantityKind .
+
+qudt:LogarithmicUnitReferenceUnitOfUnderlyingKindShape
+  a sh:NodeShape ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/collection/qa/all> ;
+  rdfs:label "Ensures that the reference unit of a logarithmic unit is a unit of the linear quantity kind that its quantity kind is the logarithm of" ;
+  sh:severity sh:Violation ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    rdfs:comment "The qudt:referenceUnit must have the dimension vector of the qudt:logarithmOf target of the unit's quantity kind, and be a unit of that kind or of a quantity kind commensurable with it" ;
+    sh:message "{$this} has the reference unit {?ref}, which {?problem} {?linear}, but {?qk} is a qudt:logarithmOf {?linear}" ;
+    sh:prefixes <http://qudt.org/$$QUDT_VERSION$$/collection/qa/allPrefixes> ;
+    sh:select """
+    SELECT $this ?ref ?qk ?linear ?problem
+    WHERE {
+        FILTER NOT EXISTS { $this qudt:deprecated true }
+        $this qudt:referenceUnit ?ref ;
+            qudt:unitForQuantityKind ?qk .
+        ?qk qudt:logarithmOf ?linear .
+        {
+            ?ref qudt:hasDimensionVector ?refDv .
+            ?linear qudt:hasDimensionVector ?linearDv .
+            FILTER(?refDv != ?linearDv)
+            BIND("has a different dimension vector than" AS ?problem)
+        } UNION {
+            FILTER NOT EXISTS {
+                ?ref qudt:unitForQuantityKind ?refQk .
+                ?refQk (qudt:specializationOf|^qudt:specializationOf|qudt:exactMatch|^qudt:exactMatch)* ?linear .
+            }
+            BIND("is not a unit of (a quantity kind commensurable with)" AS ?problem)
+        }
+    }
+    """ ;
+  ] ;
+  sh:targetClass qudt:Unit .
+
+qudt:LogarithmicUnitTypeMissingShape
+  a sh:NodeShape ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/collection/qa/all> ;
+  rdfs:label "Ensures that every unit with logarithm metadata, or derived from a logarithmic unit, is a qudt:LogarithmicUnit" ;
+  sh:severity sh:Violation ;
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    rdfs:comment "qudt:LogarithmicUnit marks the boundary of the logarithmic unit families and must be present on all of their members" ;
+    sh:message "{$this} must be a qudt:LogarithmicUnit because {?reason}" ;
+    sh:prefixes <http://qudt.org/$$QUDT_VERSION$$/collection/qa/allPrefixes> ;
+    sh:select """
+    SELECT $this ?reason
+    WHERE {
+        FILTER NOT EXISTS { $this qudt:deprecated true }
+        FILTER NOT EXISTS { $this a qudt:LogarithmicUnit }
+        {
+            $this qudt:referenceUnit|qudt:logarithmBase|qudt:logarithmFactor ?any .
+            BIND("it has logarithm metadata" AS ?reason)
+        } UNION {
+            $this (qudt:hasFactorUnit/qudt:hasUnit)|qudt:scalingOf ?base .
+            ?base a qudt:LogarithmicUnit .
+            BIND(CONCAT("it is derived from the logarithmic unit ", STR(?base)) AS ?reason)
+        }
+    }
+    """ ;
+  ] ;
+  sh:targetClass qudt:Unit .
+
 qudt:MissingBaseForNonBaseUnit
   a sh:NodeShape ;
   rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/collection/usertest> ;
@@ -608,6 +797,9 @@ qudt:MissingBaseForNonBaseUnit
                 $this qudt:scalingOf ?base .
             } UNION {
                 $this qudt:hasFactorUnit ?factor .
+            } UNION {
+                # logarithmic units with a reference: the multiplier is derived from the logarithm metadata
+                $this qudt:referenceUnit ?referenceUnit .
             }
         }
     }
