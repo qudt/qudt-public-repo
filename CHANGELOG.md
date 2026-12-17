@@ -22,6 +22,7 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 - Corrected the description of `unit:M2-PER-SEC-K`, which described a heat transfer coefficient in W/(m²·K); it is the unit of `quantitykind:TemperatureBasedKinematicViscosity`.
 - Updated the faraday, dalton (including its aliases), hartree and Planck unit conversions using the [2022 CODATA adjustment](https://doi.org/10.1103/RevModPhys.97.025002). Corrected the Planck mass formula and the reciprocal square of the Planck mass ([#1407](https://github.com/qudt/qudt-public-repo/issues/1407)).
 - Set the astronomical unit to exactly 149 597 870 700 m and derived the parsec from it using [IAU Resolutions B2 of 2012 and 2015](https://www.iau.org/Iau/Iau/Publications/List-of-Resolutions.aspx) ([#1407](https://github.com/qudt/qudt-public-repo/issues/1407)).
+- Fixed the build step that copies conversion values from a unit's `qudt:exactMatch` or `skos:broader` unit: it wrote the copied offset's scientific notation into `qudt:conversionOffset` instead of `qudt:conversionOffsetSN`.
 
 ## [3.5.5] - 2026-12-14
 
