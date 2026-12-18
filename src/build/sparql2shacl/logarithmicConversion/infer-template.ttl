@@ -1,0 +1,40 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix qfn: <http://qudt.org/shacl/functions#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+qfn:inferLogarithmicConversion
+  a owl:Ontology ;
+  owl:imports qfn: .
+
+qfn:logarithmicConversionRule
+  a sh:NodeShape ;
+  sh:rule [
+    a sh:SPARQLRule ;
+    sh:construct """
+        CONSTRUCT {
+            $this
+                qudt:conversionMultiplier ?calculatedMultiplier ;
+                qudt:conversionMultiplierSN ?calculatedMultiplierSN ;
+                qudt:conversionOffset ?calculatedOffset ;
+                qudt:conversionOffsetSN ?calculatedOffsetSN .
+
+        }
+        WHERE
+        {
+            {
+                {{QUERY_WITHOUT_PREFIXES}}
+            }
+            BIND(qfn:decimalToDouble(?calculatedMultiplier) AS ?calculatedMultiplierSN)
+            BIND(qfn:decimalToDouble(?calculatedOffset) AS ?calculatedOffsetSN)
+        }
+
+
+        """ ;
+    sh:prefixes qfn: ;
+  ] ;
+  sh:targetClass qudt:Unit .
+
+

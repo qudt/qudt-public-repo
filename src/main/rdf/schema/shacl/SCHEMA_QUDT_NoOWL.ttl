@@ -362,15 +362,60 @@ qudt:IntervalScale
 qudt:LogarithmicUnit
   a rdfs:Class, sh:NodeShape ;
   dcterms:description """
-  Logarithmic units are abstract mathematical units that can be used to express any quantities
-   (physical or mathematical) that are defined on a logarithmic scale, that is, as being proportional
-   to the value of a logarithm function.
-  Examples of logarithmic units include common units of information and entropy, such as the bit,
-   and the byte, as well as units of relative signal strength magnitude such as the decibel.
+  <p>A <em>Logarithmic Unit</em> is a unit for a quantity that is defined as being proportional to the logarithm
+   of a ratio, L = k &middot; log<sub>b</sub>(x / r), such as a level (the decibel-milliwatt, dBm), a logarithmic
+   ratio (the bel, the neper), a logarithmic frequency interval (the octave, the decade), pH, or the common logarithm
+   of a dynamic viscosity. Units of information and entropy (bit, byte, nat, shannon) are not logarithmic units in this sense.</p>
+  <p>The class marks a <em>family boundary</em>. Logarithmic units of levels and of logarithmic ratios are dimensionless
+   (or, for rates such as B/m, have the dimension of the rate), so their dimension vector cannot keep them apart from
+   ordinary units such as <code>unit:PERCENT</code> or <code>unit:UNITLESS</code>. Conversion using
+   <code>qudt:conversionMultiplier</code> and <code>qudt:conversionOffset</code> is only valid between two logarithmic units
+   whose quantity kinds are commensurable; never between a logarithmic unit and a unit that is not a logarithmic unit.</p>
+  <p>For a logarithmic unit with a <code>qudt:referenceUnit</code>, the conversion multiplier and offset convert a value to the
+   anchor A = log<sub>10</sub>(x / 1 coherent SI unit of the underlying quantity kind), and the linear value is
+   x = 10<sup>A</sup> in that SI unit. The multiplier and offset are derived from <code>qudt:logarithmBase</code>,
+   <code>qudt:logarithmFactor</code>, <code>qudt:referenceUnit</code> and <code>qudt:referenceValue</code>.
+   For a logarithmic unit without a reference, the anchor is the bel (for logarithmic ratios) or the decade
+   (for logarithmic frequency intervals).</p>
   """^^rdf:HTML ;
   rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
   rdfs:label "Logarithmic Unit" ;
-  rdfs:subClassOf qudt:DimensionlessUnit .
+  rdfs:seeAlso qudt:logarithmBase ;
+  rdfs:seeAlso qudt:logarithmFactor ;
+  rdfs:seeAlso qudt:logarithmOf ;
+  rdfs:seeAlso qudt:referenceUnit ;
+  rdfs:seeAlso qudt:referenceValue ;
+  rdfs:subClassOf qudt:Unit ;
+  sh:or ( [
+    sh:property [
+      sh:maxCount 0 ;
+      sh:path qudt:referenceUnit ;
+    ] ;
+  ] [
+    sh:property [
+      sh:minCount 1 ;
+      sh:path qudt:logarithmBase ;
+    ] ;
+    sh:property [
+      sh:minCount 1 ;
+      sh:path qudt:logarithmFactor ;
+    ] ;
+  ] ) ;
+  sh:or ( [
+    sh:property [
+      sh:maxCount 0 ;
+      sh:path qudt:referenceValue ;
+    ] ;
+  ] [
+    sh:property [
+      sh:minCount 1 ;
+      sh:path qudt:referenceUnit ;
+    ] ;
+  ] ) ;
+  sh:property qudt:LogarithmicUnit-logarithmBase ;
+  sh:property qudt:LogarithmicUnit-logarithmFactor ;
+  sh:property qudt:LogarithmicUnit-referenceUnit ;
+  sh:property qudt:LogarithmicUnit-referenceValue .
 
 qudt:NIST_SP811_Comment
   a rdfs:Class, sh:NodeShape ;
@@ -567,6 +612,7 @@ qudt:QuantityKind
   sh:property qudt:QuantityKind-hasDimensionVector ;
   sh:property qudt:QuantityKind-iec61360Code ;
   sh:property qudt:QuantityKind-latexDefinition ;
+  sh:property qudt:QuantityKind-logarithmOf ;
   sh:property qudt:QuantityKind-mathMLdefinition ;
   sh:property qudt:QuantityKind-qkdvDenominator ;
   sh:property qudt:QuantityKind-qkdvNumerator ;
@@ -1121,6 +1167,17 @@ qudt:coherentUnitSystem
 
 qudt:conversionMultiplier
   a rdf:Property ;
+  dcterms:description """
+  <p>The factor that converts a value expressed in this unit to the anchor unit of its family:
+   value<sub>anchor</sub> = (value + <code>qudt:conversionOffset</code>) &times; <code>qudt:conversionMultiplier</code>.
+   For ordinary units the anchor is the coherent SI unit of the unit's dimension.
+   For logarithmic units (<code>qudt:LogarithmicUnit</code>) with a <code>qudt:referenceUnit</code>, the anchor is
+   log<sub>10</sub>(x / 1 coherent SI unit of the underlying quantity kind); for logarithmic units without a reference,
+   it is the bel (logarithmic ratios) or the decade (logarithmic frequency intervals).
+   Conversion is only meaningful between units whose quantity kinds are commensurable, and never between a
+   logarithmic unit and a unit that is not a logarithmic unit.</p>
+  <p>A value of 0.0 means that no affine conversion to the anchor exists.</p>
+  """^^rdf:HTML ;
   rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
   rdfs:label "conversion multiplier" .
 
@@ -1131,6 +1188,14 @@ qudt:conversionMultiplierSN
 
 qudt:conversionOffset
   a rdf:Property ;
+  dcterms:description """
+  <p>The offset that is added to a value expressed in this unit before it is multiplied by the
+   <code>qudt:conversionMultiplier</code>: value<sub>anchor</sub> = (value + <code>qudt:conversionOffset</code>) &times;
+   <code>qudt:conversionMultiplier</code>. If absent, the offset is 0.
+   It is used for interval scales such as the degree Celsius, and for logarithmic units with a
+   <code>qudt:referenceUnit</code>, for which it equals k &middot; log<sub>b</sub>(r<sub>SI</sub>), where r<sub>SI</sub> is the
+   reference value expressed in the coherent SI unit.</p>
+  """^^rdf:HTML ;
   rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
   rdfs:label "conversion offset" .
 
@@ -1634,6 +1699,46 @@ qudt:latexSymbol
   rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
   rdfs:label "latex symbol" .
 
+qudt:logarithmBase
+  a rdf:Property ;
+  dcterms:description """
+  <p>For a logarithmic unit L = k &middot; log<sub>b</sub>(x / r), the base b of the logarithm, for example 10 for the bel
+   and decibel, or e (2.718281828459045235360287471352662) for the neper. Must be positive and not 1.
+   Together with <code>qudt:logarithmFactor</code>, <code>qudt:referenceUnit</code> and <code>qudt:referenceValue</code> it
+   determines the unit's <code>qudt:conversionMultiplier</code> (log<sub>10</sub>(b) / k) and <code>qudt:conversionOffset</code>
+   (k &middot; log<sub>b</sub>(r<sub>SI</sub>)), which the QUDT build derives.</p>
+  """^^rdf:HTML ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
+  rdfs:label "logarithm base" ;
+  rdfs:seeAlso qudt:LogarithmicUnit ;
+  rdfs:seeAlso qudt:logarithmFactor ;
+  rdfs:seeAlso qudt:referenceUnit .
+
+qudt:logarithmFactor
+  a rdf:Property ;
+  dcterms:description """
+  <p>For a logarithmic unit L = k &middot; log<sub>b</sub>(x / r), the factor k: 1 for a plain logarithm (lg), 10 for a decibel
+   level of a power quantity, 20 for a decibel level of a root-power (field) quantity, and &minus;1 for pH. Must not be 0.</p>
+  """^^rdf:HTML ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
+  rdfs:label "logarithm factor" ;
+  rdfs:seeAlso qudt:LogarithmicUnit ;
+  rdfs:seeAlso qudt:logarithmBase .
+
+qudt:logarithmOf
+  a rdf:Property ;
+  dcterms:description """
+  <p>Relates a logarithmic quantity kind (for example a level) to the quantity kind of which it is a logarithm, for example
+   <code>quantitykind:PowerLevel</code> <code>qudt:logarithmOf</code> <code>quantitykind:Power</code>.
+   The two quantity kinds have different dimension vectors and are <strong>not</strong> commensurable, so this property is
+   deliberately not a sub-property of <code>skos:broader</code>. The units of the logarithmic quantity kind refer to units of
+   the linear quantity kind through <code>qudt:referenceUnit</code>.</p>
+  """^^rdf:HTML ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
+  rdfs:label "logarithm of" ;
+  rdfs:seeAlso qudt:LogarithmicUnit ;
+  rdfs:seeAlso qudt:referenceUnit .
+
 qudt:mathDefinition
   a rdf:Property ;
   rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
@@ -1767,8 +1872,31 @@ qudt:reference
 
 qudt:referenceUnit
   a rdf:Property ;
+  dcterms:description """
+  <p>For a logarithmic unit L = k &middot; log<sub>b</sub>(x / r), the unit in which the reference value r is expressed:
+   r = <code>qudt:referenceValue</code> &times; 1 <code>qudt:referenceUnit</code>. For example, the reference unit of
+   <code>unit:DeciB_MilliW</code> (dBm) is <code>unit:MilliW</code>, and that of <code>unit:LG_PA-SEC</code> is
+   <code>unit:PA-SEC</code>. The reference unit must be a unit of the quantity kind that the logarithmic unit's quantity
+   kind is a <code>qudt:logarithmOf</code>, and must not have a <code>qudt:conversionOffset</code>.
+   For a logarithm of a pure number (for example lg K<sub>OW</sub>), the reference unit is <code>unit:UNITLESS</code>.</p>
+  """^^rdf:HTML ;
   rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
-  rdfs:label "reference unit" .
+  rdfs:label "reference unit" ;
+  rdfs:seeAlso qudt:logarithmBase ;
+  rdfs:seeAlso qudt:logarithmFactor ;
+  rdfs:seeAlso qudt:referenceValue .
+
+qudt:referenceValue
+  a rdf:Property ;
+  dcterms:description """
+  <p>For a logarithmic unit L = k &middot; log<sub>b</sub>(x / r), the number of <code>qudt:referenceUnit</code> in the
+   reference value r. If absent, it is 1. For example, the reference of the sound pressure level unit
+   <code>unit:DeciB_SPL</code> is 20 &micro;Pa, given as <code>qudt:referenceUnit unit:MicroPA</code> and
+   <code>qudt:referenceValue 20.0</code>.</p>
+  """^^rdf:HTML ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
+  rdfs:label "reference value" ;
+  rdfs:seeAlso qudt:referenceUnit .
 
 qudt:relativeStandardUncertainty
   a rdf:Property ;
@@ -2295,6 +2423,36 @@ qudt:LatexString
   rdfs:label "Latex String" ;
   rdfs:subClassOf xsd:string .
 
+qudt:LogarithmicUnit-logarithmBase
+  a sh:PropertyShape ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
+  sh:datatype xsd:decimal ;
+  sh:maxCount 1 ;
+  sh:minExclusive 0 ;
+  sh:path qudt:logarithmBase .
+
+qudt:LogarithmicUnit-logarithmFactor
+  a sh:PropertyShape ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
+  sh:datatype xsd:decimal ;
+  sh:maxCount 1 ;
+  sh:path qudt:logarithmFactor .
+
+qudt:LogarithmicUnit-referenceUnit
+  a sh:PropertyShape ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
+  sh:class qudt:Unit ;
+  sh:maxCount 1 ;
+  sh:path qudt:referenceUnit .
+
+qudt:LogarithmicUnit-referenceValue
+  a sh:PropertyShape ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
+  sh:datatype xsd:decimal ;
+  sh:maxCount 1 ;
+  sh:minExclusive 0 ;
+  sh:path qudt:referenceValue .
+
 qudt:NumericTypeUnion
   a rdf:List ;
   dcterms:description """
@@ -2691,6 +2849,13 @@ qudt:QuantityKind-latexDefinition
   sh:datatype qudt:LatexString ;
   sh:maxCount 1 ;
   sh:path qudt:latexDefinition .
+
+qudt:QuantityKind-logarithmOf
+  a sh:PropertyShape ;
+  rdfs:isDefinedBy <http://qudt.org/$$QUDT_VERSION$$/schema/shacl/qudt> ;
+  sh:class qudt:QuantityKind ;
+  sh:maxCount 1 ;
+  sh:path qudt:logarithmOf .
 
 qudt:QuantityKind-mathMLdefinition
   a sh:PropertyShape ;

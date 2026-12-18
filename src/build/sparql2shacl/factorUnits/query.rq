@@ -17,6 +17,8 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
                     FILTER( !REGEX(STR($this), "[0-9](?:dot|pt)[0-9]") )
                     # deprecated units keep only their authored factor units (inferring them yields links to removed units)
                     FILTER NOT EXISTS { $this qudt:deprecated true }
+                    # logarithmic units with a reference (e.g. LG_PA-SEC, DeciB_MilliW-PER-MegaHZ) name their reference unit, not their factors
+                    FILTER NOT EXISTS { $this qudt:referenceUnit ?referenceUnit }
                     FILTER NOT EXISTS {
                         $this qudt:hasFactorUnit [
                                 qudt:hasUnit ?baseUnit ;
