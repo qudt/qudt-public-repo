@@ -2066,20 +2066,34 @@ validAspectDirs.each { aspectDir ->
                                                 }
                                                 WHERE {
                                                     GRAPH <dist:vocab:VOCAB_QUDT-UNITS-ALL.ttl>  {
-                                                        ?unit a qudt:Unit .
-                                                        FILTER NOT EXISTS {
-                                                            ?unit
-                                                                qudt:conversionMultiplier [] ;
-                                                                qudt:conversionMultiplierSN [] ;
-                                                            OPTIONAL {
-                                                                ?unit
-                                                                    qudt:conversionOffset [];
-                                                                    qudt:conversionOffsetSN [] .
+                                                        # copy from one source unit only: prefer exactMatch over skos:broader, then the lowest IRI
+                                                        {
+                                                            SELECT ?unit (MIN(?candidateKey) AS ?chosenKey)
+                                                            WHERE {
+                                                                ?unit a qudt:Unit .
+                                                                FILTER NOT EXISTS {
+                                                                    ?unit
+                                                                        qudt:conversionMultiplier [] ;
+                                                                        qudt:conversionMultiplierSN [] ;
+                                                                    OPTIONAL {
+                                                                        ?unit
+                                                                            qudt:conversionOffset [];
+                                                                            qudt:conversionOffsetSN [] .
+                                                                    }
+                                                                }
+                                                                VALUES ?rel { qudt:exactMatch skos:broader }
+                                                                ?unit ?rel ?otherUnit .
+                                                                FILTER NOT EXISTS { ?otherUnit qudt:deprecated true }
+                                                                ?otherUnit
+                                                                    qudt:conversionMultiplier [] ;
+                                                                    qudt:conversionMultiplierSN [] .
+                                                                BIND(CONCAT(IF(?rel = qudt:exactMatch, "1 ", "2 "), STR(?otherUnit)) AS ?candidateKey)
                                                             }
+                                                            GROUP BY ?unit
                                                         }
+                                                        VALUES ?rel { qudt:exactMatch skos:broader }
                                                         ?unit ?rel ?otherUnit .
-                                                        FILTER(?rel IN (qudt:exactMatch,skos:broader))
-                                                        FILTER NOT EXISTS { ?otherUnit qudt:deprecated true }
+                                                        FILTER(CONCAT(IF(?rel = qudt:exactMatch, "1 ", "2 "), STR(?otherUnit)) = ?chosenKey)
                                                         ?otherUnit
                                                             qudt:conversionMultiplier ?cm ;
                                                             qudt:conversionMultiplierSN ?cmSN .
