@@ -11,6 +11,30 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 
 - Added `unit:KiloJ-PER-M2` (kJ/m², `qudt:wikidataMatch` Q57052317) and `unit:IN-LB_F-PER-IN2` (in·lbf/in²), the units in which fracture toughness is commonly reported, as units of `quantitykind:EnergyPerArea` and `quantitykind:StrainEnergyReleaseRate`; `quantitykind:SurfaceTension` and `quantitykind:RadiantExposure` inherit them from `quantitykind:EnergyPerArea`. `quantitykind:StrainEnergyReleaseRate` also gains `qudt:wikidataMatch` Q7621121 and the alternative label "Energy Release Rate", and its `qudt:latexSymbol` is now `$G$` instead of the invalid `$\G$`.
 - Added four coherent SI derived units for quantity kinds that had only non-SI units: `unit:M-PER-N` (m/N) for `quantitykind:LinearCompressibility`, `unit:J-M` (J·m) for `quantitykind:LengthEnergy` and `quantitykind:ThermalEnergyLength`, `unit:PA-M3-PER-MOL` (Pa·m³/mol) for `quantitykind:HenrysLawVolatilityConstant`, and `unit:M2-SEC` (m²·s) for `quantitykind:AreaTime`.
+- Added the properties `qudt:logarithmBase`, `qudt:logarithmFactor` and `qudt:referenceValue`, a definition of the existing `qudt:referenceUnit`, and `qudt:logarithmOf` (from a logarithmic to its linear quantity kind), so that a level L = k·log_b(x/r) is described in the data ([#1410](https://github.com/qudt/qudt-public-repo/issues/1410)).
+- Added a build step that derives the conversion multiplier and offset of a logarithmic unit with a reference from its logarithm metadata, relative to the anchor log₁₀(x / 1 coherent SI unit) ([#1410](https://github.com/qudt/qudt-public-repo/issues/1410)).
+- Added `quantitykind:LogarithmicDynamicViscosity` with `unit:LG_PA-SEC` (lg(Pa·s)) and `unit:LG_POISE` (lg(P)), as used for the viscosity of glasses and melts ([#1410](https://github.com/qudt/qudt-public-repo/issues/1410)).
+- Added `quantitykind:PowerLevel` (IEC 61360 UAD410) with `unit:DeciB_W` (dBW, UCUM `dB[W]`, Wikidata Q2285395) and `unit:DeciB_MilliW` (dBm, Wikidata Q777017) ([#1410](https://github.com/qudt/qudt-public-repo/issues/1410)).
+- Added `quantitykind:PowerSpectralDensity` with `unit:W-PER-HZ` and `unit:MilliW-PER-MegaHZ`, and `quantitykind:PowerSpectralDensityLevel` (IEC 61360 UAD441) with `unit:DeciB_MilliW-PER-MegaHZ` (dBm/MHz).
+- Added the sound level units `unit:DeciB_SPL` (relative to 20 µPa, UCUM `dB[SPL]`), `unit:DeciB_PicoW` (relative to 1 pW) and `unit:DeciB_SEL` (relative to 400 µPa²·s) for `quantitykind:SoundPressureLevel`, `quantitykind:SoundPowerLevel` and `quantitykind:SoundExposureLevel`.
+- Added `unit:DeciB_Carrier` (dBc), the decibel relative to the carrier, as a contextual unit of `quantitykind:Log10Ratio`.
+- Added the base-neutral quantity kinds `quantitykind:LogarithmicRatio` and `quantitykind:LogarithmicFrequencyRange` as `qudt:specializationOf` parents of the base-specific logarithmic ratio and frequency interval kinds, so that `unit:B`, `unit:DeciB` and `unit:NP`, and `unit:DECADE` and `unit:OCT`, are each units of one common kind.
+- Added QA rules that keep logarithmic units apart from other units and check their logarithm metadata, reference units and quantity kinds.
+
+### Changed
+
+- `qudt:LogarithmicUnit` is now a subclass of `qudt:Unit` instead of `qudt:DimensionlessUnit` and marks the boundary of the logarithmic unit families, and is applied to all logarithmic units (inferred for compound units).
+- Logarithmic units have real conversion multipliers within their family instead of 0.0, with the bel and the decade as anchors (1): `unit:DeciB` 0.1, `unit:NP` 2/ln 10 (ISO 80000-3) and `unit:OCT` lg 2 ([#1410](https://github.com/qudt/qudt-public-repo/issues/1410)).
+- `unit:PH` now has a reference of 1 mol/L as in UCUM `[pH]` (multiplier −1, offset −3), and `quantitykind:Acidity` and `quantitykind:Basicity` are `qudt:logarithmOf quantitykind:AmountOfSubstanceIonConcentration`.
+- `quantitykind:SoundPressureLevel`, `quantitykind:SoundPowerLevel` and `quantitykind:SoundExposureLevel` are now `qudt:logarithmOf` their linear kinds and have only units with a reference, so `unit:B`, `unit:DeciB`, `unit:DeciB_ISO`, `unit:DeciB_M` and `unit:PHON` are no longer their units.
+- `unit:DeciB_A` and `unit:DeciB_Z` are now contextual units of `quantitykind:SoundPressureLevel` only, relative to 20 µPa, with `skos:broader unit:DeciB_SPL`, and no longer units of `quantitykind:SoundPowerLevel`, `quantitykind:SoundExposureLevel` and `quantitykind:SoundReductionIndex`.
+- `unit:DeciB_C` is now the decibel with C-weighting, dB(C), as its IEC 61360 code UAD894 defines it, instead of the decibel relative to the carrier (dBc), which is now `unit:DeciB_Carrier`.
+- `qudt:conversionOffset` and `qudt:conversionOffsetSN` are now among the inferred properties whose values in src must match the build, for all units.
+- Moved the Wikidata match Q86499668 (logarithmic frequency range) from `quantitykind:Log2FrequencyInterval` and `quantitykind:LogarithmicFrequencyInterval` to the new `quantitykind:LogarithmicFrequencyRange`.
+
+### Deprecated
+
+- Deprecated `unit:DeciB_M` and `unit:DeciB-MilliW` in favour of `unit:DeciB_MilliW`, `unit:DeciB-W` in favour of `unit:DeciB_W`, and `unit:DeciB-MilliW-PER-MegaHZ` in favour of `unit:DeciB_MilliW-PER-MegaHZ`, because a hyphen means a product of units but dBm is a level relative to 1 mW; their Rec 20, IEC 61360 and Wikidata codes move to the replacements ([#1410](https://github.com/qudt/qudt-public-repo/issues/1410)).
 
 ### Fixed
 
@@ -24,6 +48,16 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 - Updated the faraday, dalton (including its aliases), hartree and Planck unit conversions using the [2022 CODATA adjustment](https://doi.org/10.1103/RevModPhys.97.025002). Corrected the Planck mass formula and the reciprocal square of the Planck mass ([#1407](https://github.com/qudt/qudt-public-repo/issues/1407)).
 - Set the astronomical unit to exactly 149 597 870 700 m and derived the parsec from it using [IAU Resolutions B2 of 2012 and 2015](https://www.iau.org/Iau/Iau/Publications/List-of-Resolutions.aspx) ([#1407](https://github.com/qudt/qudt-public-repo/issues/1407)).
 - Fixed the build step that copies conversion values from a unit's `qudt:exactMatch` or `skos:broader` unit: it wrote the copied offset's scientific notation into `qudt:conversionOffset` instead of `qudt:conversionOffsetSN`, and a unit with several such units, or with a `qudt:conversionMultiplier` but no `qudt:conversionMultiplierSN`, could receive several multipliers. It now copies only into units without a `qudt:conversionMultiplier`, and from one unit only, preferring `qudt:exactMatch` over `skos:broader`.
+- `unit:PHON` is a unit of `quantitykind:LoudnessLevel` instead of `quantitykind:SoundPressureLevel`, with conversion multiplier 0.0 instead of 1.0, since its reference is perceptual.
+- `unit:SON` is a unit of `quantitykind:Loudness` instead of `quantitykind:Unknown`.
+- `unit:DeciB_ISO` (antenna gain) is a unit of `quantitykind:Log10Ratio` instead of the sound level kinds.
+- `unit:DeciB_C` is no longer a unit of `quantitykind:SignalDetectionThreshold`, a pure number whose other units are `unit:UNITLESS`, `unit:FRACTION` and `unit:PERCENT`.
+- `unit:UNITLESS` is no longer a unit of `quantitykind:LoudnessLevel`, `quantitykind:Log2FrequencyInterval` or `quantitykind:LogarithmicFrequencyInterval`.
+- `quantitykind:AuditoryThresholds` is now `qudt:specializationOf quantitykind:SoundPressureLevel` instead of `quantitykind:SoundPowerLevel`, since hearing thresholds are sound pressure levels, and inherits its units `unit:DeciB_SPL`, `unit:DeciB_A`, `unit:DeciB_C` and `unit:DeciB_Z`.
+- `unit:PH` is labelled "pH" instead of "Acidity" and gains Rec 20 `Q30`.
+- `unit:DECADE` has Rec 20 `P41` (decade, logarithmic) instead of `DEC` (a count of ten), and `unit:DECADE` and `unit:OCT` are labelled "Decade" and "Octave".
+- Removed the UDUNITS code `Bm` (bel-milliwatt) from `unit:DeciB_M`, a decibel-milliwatt.
+- The description of `unit:B` no longer says 1 B = (1/2) log₁₀(Np), and the label of `quantitykind:LogOctanolAirPartitionCoefficient` now says it is a logarithm.
 
 ## [3.5.5] - 2026-12-14
 

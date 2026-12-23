@@ -1501,6 +1501,8 @@ validAspectDirs.each { aspectDir ->
                                               VALUES ?propertyToUpdate {
                                                 qudt:conversionMultiplier
                                                 qudt:conversionMultiplierSN
+                                                qudt:conversionOffset
+                                                qudt:conversionOffsetSN
                                                 qudt:symbol
                                                 qudt:ucumCode
                                                 qudt:hasDimensionVector
@@ -1542,6 +1544,8 @@ validAspectDirs.each { aspectDir ->
                                               VALUES ?propertyToUpdate {
                                                 qudt:conversionMultiplier
                                                 qudt:conversionMultiplierSN
+                                                qudt:conversionOffset
+                                                qudt:conversionOffsetSN
                                                 qudt:symbol
                                                 qudt:ucumCode
                                                 qudt:hasDimensionVector
@@ -3202,6 +3206,103 @@ validAspectDirs.each { aspectDir ->
 
 
 
+                                    <until>
+                                        <message>Checking for wrong conversion multipliers/offsets of logarithmic units compared with their logarithm metadata</message>
+                                        <indexVar>iteration</indexVar>
+                                        <body>
+                                            <clear>
+                                                <graph>delete:logarithmicConversion</graph>
+                                                <graph>inferred:logarithmicConversion</graph>
+                                            </clear>
+                                            <shaclValidate>
+                                                <message>Validating qudt:conversionMultiplier/qudt:conversionOffset of logarithmic units</message>
+                                                <!-- we don't want to fail, we want to know the errors so we can delete triples-->
+                                                <failOnSeverity>None</failOnSeverity>
+                                                <shapes>
+                                                    <file>target/sparql2shacl/logarithmicConversion/validate.ttl</file>
+                                                </shapes>
+                                                <data>
+                                                    <file>target/dist/schema/SCHEMA_QUDT.ttl</file>
+                                                    <graph>dist:vocab:VOCAB_QUDT-UNITS-ALL.ttl</graph>
+                                                </data>
+                                                <validationReport>
+                                                    <graph>delete:logarithmicConversion</graph>
+                                                    <file>target/fix/logarithmicConversion/delete-${iteration}.ttl</file>
+                                                </validationReport>
+                                            </shaclValidate>
+                                            <when>
+                                                <message>If there are problems with logarithmic conversion multipliers/offsets, fix them</message>
+                                                <sparqlAsk>
+                                                    <![CDATA[
+                                                        ASK WHERE {
+                                                            GRAPH <delete:logarithmicConversion> {
+                                                                [] a sh:ValidationReport ;
+                                                                    sh:conforms false .
+                                                            }
+                                                        }
+                                                    ]]>
+                                                </sparqlAsk>
+                                                <body>
+                                                    <sparqlUpdate>
+                                                        <message>Deleting invalid logarithmic conversion multipliers/offsets</message>
+                                                        <sparql>
+                                                            <![CDATA[
+                                                            DELETE {
+                                                                GRAPH <dist:vocab:VOCAB_QUDT-UNITS-ALL.ttl> {
+                                                                    ?unit ?p ?o .
+                                                                }
+                                                            }
+                                                            WHERE {
+                                                                GRAPH <delete:logarithmicConversion> {
+                                                                    ?res
+                                                                        rdf:type                      sh:ValidationResult;
+                                                                        sh:resultPath                 qudt:conversionMultiplier;
+                                                                        sh:resultSeverity             sh:Violation;
+                                                                        sh:value                      ?unit
+                                                                }
+                                                                GRAPH <dist:vocab:VOCAB_QUDT-UNITS-ALL.ttl> {
+                                                                    ?unit ?p ?o .
+                                                                    FILTER(?p IN (qudt:conversionMultiplier, qudt:conversionMultiplierSN, qudt:conversionOffset, qudt:conversionOffsetSN))
+                                                                }
+                                                            }
+                                                            ]]>
+                                                        </sparql>
+                                                    </sparqlUpdate>
+                                                    <shaclInfer>
+                                                        <message>Inferring qudt:conversionMultiplier/qudt:conversionOffset of logarithmic units where missing</message>
+                                                        <iterateUntilStable>false</iterateUntilStable>
+                                                        <shapes>
+                                                            <file>target/sparql2shacl/logarithmicConversion/infer.ttl</file>
+                                                        </shapes>
+                                                        <data>
+                                                            <file>target/dist/schema/SCHEMA_QUDT.ttl</file>
+                                                            <graph>dist:vocab:VOCAB_QUDT-UNITS-ALL.ttl</graph>
+                                                        </data>
+                                                        <inferred>
+                                                            <graph>inferred:logarithmicConversion</graph>
+                                                            <file>target/fix/logarithmicConversion/inferred-${iteration}.ttl</file>
+                                                        </inferred>
+                                                    </shaclInfer>
+                                                    <add>
+                                                        <graph>inferred:logarithmicConversion</graph>
+                                                        <toGraph>dist:vocab:VOCAB_QUDT-UNITS-ALL.ttl</toGraph>
+                                                    </add>
+                                                </body>
+                                            </when>
+                                        </body>
+                                        <sparqlAsk>
+                                            <![CDATA[
+                                                ASK WHERE {
+                                                  FILTER NOT EXISTS {
+                                                        GRAPH <inferred:logarithmicConversion> {
+                                                            ?s ?p ?o
+                                                        }
+                                                    }
+                                                }
+                                            ]]>
+                                        </sparqlAsk>
+                                    </until>
+
                                     <sparqlUpdate>
                                         <message>Set conversionMultiplier to 0.0 for any unit that does not have that triple</message>
                                         <sparql>
@@ -3360,6 +3461,26 @@ validAspectDirs.each { aspectDir ->
                                                 ?u a qudt:ContextualUnit .
                                                 ?compound qudt:hasFactorUnit/qudt:hasUnit ?u .
                                                 FILTER NOT EXISTS {?compound a qudt:ContextualUnit}
+                                                }
+                                            }
+                                            ]]>
+                                        </sparql>
+                                    </sparqlUpdate>
+                                    <sparqlUpdate>
+                                        <message>Declare a compound or scaled unit as LogarithmicUnit if a factor or its base is a LogarithmicUnit</message>
+                                        <sparql>
+                                            <![CDATA[
+                                            INSERT {
+                                                GRAPH <dist:vocab:VOCAB_QUDT-UNITS-ALL.ttl> {
+                                                    ?derived a qudt:LogarithmicUnit .
+                                                }
+                                            }
+                                            WHERE {
+                                                GRAPH <dist:vocab:VOCAB_QUDT-UNITS-ALL.ttl> {
+                                                ?u a qudt:LogarithmicUnit .
+                                                ?derived (qudt:hasFactorUnit/qudt:hasUnit)|qudt:scalingOf ?u .
+                                                FILTER NOT EXISTS {?derived a qudt:LogarithmicUnit}
+                                                FILTER NOT EXISTS {?derived qudt:deprecated true}
                                                 }
                                             }
                                             ]]>
@@ -3639,6 +3760,8 @@ GRAPH <dist:vocab:VOCAB_QUDT-UNITS-ALL.ttl> {
                                                       VALUES ?propertyToUpdate {
                                                         qudt:conversionMultiplier
                                                         qudt:conversionMultiplierSN
+                                                        qudt:conversionOffset
+                                                        qudt:conversionOffsetSN
                                                         qudt:symbol
                                                         qudt:ucumCode
                                                         qudt:hasDimensionVector
@@ -3670,6 +3793,8 @@ GRAPH <dist:vocab:VOCAB_QUDT-UNITS-ALL.ttl> {
                                                       VALUES ?propertyToUpdate {
                                                         qudt:conversionMultiplier
                                                         qudt:conversionMultiplierSN
+                                                        qudt:conversionOffset
+                                                        qudt:conversionOffsetSN
                                                         qudt:symbol
                                                         qudt:ucumCode
                                                         qudt:hasDimensionVector
@@ -3713,6 +3838,8 @@ GRAPH <dist:vocab:VOCAB_QUDT-UNITS-ALL.ttl> {
                                                               VALUES ?propertyToUpdate {
                                                                 qudt:conversionMultiplier
                                                                 qudt:conversionMultiplierSN
+                                                                qudt:conversionOffset
+                                                                qudt:conversionOffsetSN
                                                                 qudt:symbol
                                                                 qudt:ucumCode
                                                                 qudt:hasDimensionVector
@@ -3745,6 +3872,8 @@ GRAPH <dist:vocab:VOCAB_QUDT-UNITS-ALL.ttl> {
                                                               VALUES ?propertyToUpdate {
                                                                 qudt:conversionMultiplier
                                                                 qudt:conversionMultiplierSN
+                                                                qudt:conversionOffset
+                                                                qudt:conversionOffsetSN
                                                                 qudt:symbol
                                                                 qudt:ucumCode
                                                                 qudt:hasDimensionVector

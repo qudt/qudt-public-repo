@@ -1,0 +1,42 @@
+prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+prefix owl: <http://www.w3.org/2002/07/owl#>
+prefix qfn: <http://qudt.org/shacl/functions#>
+prefix nf: <https://github.com/qudtlib/numericFunctions/>
+prefix qudt: <http://qudt.org/schema/qudt/>
+prefix sh: <http://www.w3.org/ns/shacl#>
+
+# Conversion multiplier and offset of a logarithmic unit L = k * log_b(x / r), derived from its
+# qudt:logarithmBase (b), qudt:logarithmFactor (k), qudt:referenceUnit and qudt:referenceValue (r).
+# The anchor is log10(x / 1 coherent SI unit of the underlying quantity kind), so
+#   conversionMultiplier = log10(b) / k
+#   conversionOffset     = k * log_b(r_SI) = log10(r_SI) / conversionMultiplier
+# with r_SI = referenceValue * conversionMultiplier(referenceUnit).
+# The logarithms are computed in xsd:double (math:log10); values that are within 1E-12 of an integer
+# (powers of ten) are snapped to that integer, and other results are rounded to 15 significant digits.
+SELECT $this (qudt:conversionMultiplier as ?path) ?actualMultiplier ?calculatedMultiplier ?actualOffset ?calculatedOffset
+WHERE {
+    $this a qudt:Unit ;
+        qudt:logarithmBase ?base ;
+        qudt:logarithmFactor ?factor ;
+        qudt:referenceUnit ?refUnit .
+    ?refUnit qudt:conversionMultiplier ?refMultiplier .
+    FILTER(?refMultiplier > 0)
+    FILTER(?base > 0 && ?base != 1 && ?factor != 0)
+    OPTIONAL { $this qudt:referenceValue ?refValueGiven . }
+    OPTIONAL { $this qudt:conversionMultiplier ?actualMultiplier . }
+    OPTIONAL { $this qudt:conversionOffset ?actualOffset . }
+    BIND(COALESCE(?refValueGiven, 1.0) * ?refMultiplier AS ?refSI)
+
+    BIND(<http://www.w3.org/2005/xpath-functions/math#log10>(xsd:double(?base)) AS ?logBaseRaw)
+    BIND(IF(ABS(?logBaseRaw - ROUND(?logBaseRaw)) < 1.0E-12, ROUND(?logBaseRaw), ?logBaseRaw) AS ?logBaseD)
+    BIND(<http://www.w3.org/2005/xpath-functions/math#log10>(xsd:double(?refSI)) AS ?logRefRaw)
+    BIND(IF(ABS(?logRefRaw - ROUND(?logRefRaw)) < 1.0E-12, ROUND(?logRefRaw), ?logRefRaw) AS ?logRefD)
+
+    BIND(nf:decimal.roundToPrecision(xsd:decimal(?logBaseD) / ?factor, 15) AS ?calculatedMultiplier)
+    BIND(nf:decimal.roundToPrecision(?factor * xsd:decimal(?logRefD) / xsd:decimal(?logBaseD), 15) AS ?calculatedOffset)
+
+    FILTER(!BOUND(?actualMultiplier) || ?actualMultiplier != ?calculatedMultiplier
+        || !BOUND(?actualOffset) || ?actualOffset != ?calculatedOffset)
+}

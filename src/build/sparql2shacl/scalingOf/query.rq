@@ -32,6 +32,8 @@ where
                     }
                 }
                 FILTER($this != unit:KiloGM)
+                # logarithmic units with a reference (e.g. DeciB_PicoW) name their reference unit, not a scaling
+                FILTER NOT EXISTS { $this qudt:referenceUnit ?referenceUnit }
                 BIND(REPLACE(STR($this), "^.+/", "") as ?scaledUnitLocalName)
                 FILTER(!CONTAINS(?scaledUnitLocalName,"DeciB"))
                 FILTER(REPLACE(?scaledUnitLocalName, ?prefixRegex, "") != ?scaledUnitLocalName)
