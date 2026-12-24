@@ -11,6 +11,7 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 
 - Added `unit:KiloJ-PER-M2` (kJ/m², `qudt:wikidataMatch` Q57052317) and `unit:IN-LB_F-PER-IN2` (in·lbf/in²), the units in which fracture toughness is commonly reported, as units of `quantitykind:EnergyPerArea` and `quantitykind:StrainEnergyReleaseRate`; `quantitykind:SurfaceTension` and `quantitykind:RadiantExposure` inherit them from `quantitykind:EnergyPerArea`. `quantitykind:StrainEnergyReleaseRate` also gains `qudt:wikidataMatch` Q7621121 and the alternative label "Energy Release Rate", and its `qudt:latexSymbol` is now `$G$` instead of the invalid `$\G$`.
 - Added four coherent SI derived units for quantity kinds that had only non-SI units: `unit:M-PER-N` (m/N) for `quantitykind:LinearCompressibility`, `unit:J-M` (J·m) for `quantitykind:LengthEnergy` and `quantitykind:ThermalEnergyLength`, `unit:PA-M3-PER-MOL` (Pa·m³/mol) for `quantitykind:HenrysLawVolatilityConstant`, and `unit:M2-SEC` (m²·s) for `quantitykind:AreaTime`.
+- Added `unit:LOG_S` (LogS) and corresponding quantityKind `quantitykind:LogarithmicMolarSolubility` since this is a unit that many chemists like to capture solubility in (such as [this article](https://doi.org/10.1021/ci034243x))
 
 ### Fixed
 
