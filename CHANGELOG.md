@@ -24,6 +24,10 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 - Updated the faraday, dalton (including its aliases), hartree and Planck unit conversions using the [2022 CODATA adjustment](https://doi.org/10.1103/RevModPhys.97.025002). Corrected the Planck mass formula and the reciprocal square of the Planck mass ([#1407](https://github.com/qudt/qudt-public-repo/issues/1407)).
 - Set the astronomical unit to exactly 149 597 870 700 m and derived the parsec from it using [IAU Resolutions B2 of 2012 and 2015](https://www.iau.org/Iau/Iau/Publications/List-of-Resolutions.aspx) ([#1407](https://github.com/qudt/qudt-public-repo/issues/1407)).
 - Fixed the build step that copies conversion values from a unit's `qudt:exactMatch` or `skos:broader` unit: it wrote the copied offset's scientific notation into `qudt:conversionOffset` instead of `qudt:conversionOffsetSN`, and a unit with several such units, or with a `qudt:conversionMultiplier` but no `qudt:conversionMultiplierSN`, could receive several multipliers. It now copies only into units without a `qudt:conversionMultiplier`, and from one unit only, preferring `qudt:exactMatch` over `skos:broader`.
+- Corrected the conversion multipliers of eight units:
+  - `unit:SCM` and `unit:SCM_1ATM_0DEG_C` are defined at 0 °C and 101.325 kPa, but had 42.3105 mol, the value of 35.3147 `unit:SCF` (60 °F). They are now 44.615 mol, the reciprocal of the [molar volume of an ideal gas at 273.15 K and 101.325 kPa](https://physics.nist.gov/cgi-bin/cuu/Value?mvolstd). `unit:SCM-PER-HR` and `unit:SCM-PER-MIN` follow.
+  - `unit:TON_SHIPPING_UK` (Rec 20 `L84`) had the value of `unit:TON_SHIPPING_US` (40 ft³, 1.1326 m³). It is now 1.1893 m³ (42 ft³), as in Rec 20.
+  - `unit:HK` (Rec 20 `P35`) is now 0.903 cd and `unit:CD_IT` (`P36`), with its deprecated alias `unit:CD_IN`, 1.019 cd, as in Rec 20. All three had 0.92 cd.
 
 ## [3.5.5] - 2026-12-14
 
