@@ -9,6 +9,7 @@ and this project is in the process of adopting [Semantic Versioning](https://sem
 
 ### Added
 
+- Added `quantitykind:PsychrometricConstant`, the specific heat of moist air times the air pressure over the latent heat of vaporization and the ratio of the molar masses of water vapour and dry air, as in the Penman-Monteith equation, with `unit:PA-PER-K`, `unit:HectoPA-PER-K` and `unit:KiloPA-PER-K` as its units.
 - Added `unit:KiloJ-PER-M2` (kJ/m², `qudt:wikidataMatch` Q57052317) and `unit:IN-LB_F-PER-IN2` (in·lbf/in²), the units in which fracture toughness is commonly reported, as units of `quantitykind:EnergyPerArea` and `quantitykind:StrainEnergyReleaseRate`; `quantitykind:SurfaceTension` and `quantitykind:RadiantExposure` inherit them from `quantitykind:EnergyPerArea`. `quantitykind:StrainEnergyReleaseRate` also gains `qudt:wikidataMatch` Q7621121 and the alternative label "Energy Release Rate", and its `qudt:latexSymbol` is now `$G$` instead of the invalid `$\G$`.
 - Added four coherent SI derived units for quantity kinds that had only non-SI units: `unit:M-PER-N` (m/N) for `quantitykind:LinearCompressibility`, `unit:J-M` (J·m) for `quantitykind:LengthEnergy` and `quantitykind:ThermalEnergyLength`, `unit:PA-M3-PER-MOL` (Pa·m³/mol) for `quantitykind:HenrysLawVolatilityConstant`, and `unit:M2-SEC` (m²·s) for `quantitykind:AreaTime`.
 
